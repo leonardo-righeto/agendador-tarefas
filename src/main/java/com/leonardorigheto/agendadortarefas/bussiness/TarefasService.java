@@ -7,9 +7,11 @@ import com.leonardorigheto.agendadortarefas.infrastructure.enums.StatusNotificac
 import com.leonardorigheto.agendadortarefas.infrastructure.repository.TarefasRepository;
 import com.leonardorigheto.agendadortarefas.infrastructure.security.JwtUtil;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cglib.core.Local;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -27,6 +29,17 @@ public class TarefasService {
         TarefasEntity entity = tarefasConverter.paraTarefaEntity(dto);
 
         return tarefasConverter.paraTarefaDTO(tarefasRepository.save(entity));
+    }
+
+    public List<TarefasDTO> buscaTarefasPorPeriodo(LocalDateTime dataInicial,
+                                                   LocalDateTime dataFinal) {
+        return tarefasConverter.paraListaTarefasDTO(tarefasRepository.
+                findByDataEventoBetween(dataInicial, dataFinal));
+    }
+
+    public List<TarefasDTO> buscaTarefasPorEmail(String token) {
+        String email = jwtUtil.extrairEmailDoToken(token.substring(7));
+        return tarefasConverter.paraListaTarefasDTO(tarefasRepository.findByEmailUsuario(email));
     }
 
 
