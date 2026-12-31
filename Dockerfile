@@ -1,13 +1,13 @@
-FROM gradle:7.5-jdk21 as build
+FROM eclipse-temurin:21-jdk AS build
 WORKDIR /app
 COPY . .
-run gradle build --no-daemon
+RUN sed -i 's/\r$//' gradlew && chmod +x ./gradlew && ./gradlew bootJar -x test --no-daemon
 
 FROM eclipse-temurin:21-jdk-alpine
 
 WORKDIR /app
 
-COPY --from=build /aap/build/libs/*.jar /app/agendador-tarefas.jar
+COPY --from=build /app/build/libs/*.jar /app/agendador-tarefas.jar
 
 EXPOSE 8081
 
